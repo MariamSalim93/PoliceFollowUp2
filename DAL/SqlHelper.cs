@@ -11,10 +11,8 @@ namespace DAL
 {
     public class SqlHelper
     {
-        // connection string "PoliceFollowup" from Web.config (the server's own Web.config on deployment)
-        private readonly string _connectionString =
-            ConfigurationManager.ConnectionStrings["PoliceFollowup"]?.ConnectionString
-            ?? throw new ConfigurationErrorsException("Connection string 'PoliceFollowup' is missing from Web.config.");
+        // server: environment variable PoliceFollowupContext; developer PC: Web.config (see ConnectionStrings)
+        private readonly string _connectionString = ConnectionStrings.PoliceFollowup;
 
         public async Task<DataTable> GetDataTableAsync(string storedProcedureName)
         {

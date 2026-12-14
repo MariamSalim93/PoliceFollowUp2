@@ -10,7 +10,8 @@ namespace SharedLayer.UserModels
 {
     public class UserContext : DbContext
     {
-        public UserContext() : base("name=dbconnectionString")
+        // server: environment variable SystemPermissionsContext; developer PC: Web.config "dbconnectionString"
+        public UserContext() : base(ConnectionStrings.SystemPermissions)
         {
         }
 
