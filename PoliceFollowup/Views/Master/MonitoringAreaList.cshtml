@@ -106,11 +106,7 @@
                                 data: "MonitoringAreaId",
                                 render: function (data, type, row) {
                                     return `
-                    <a href="/Master/DeleteMonitoringArea/${data}"
-                       class="btn btn-sm btn-danger"
-                       onclick="return confirm('هل انت متأكد من الحذف؟');">
-                       <i class="fa fa-trash"></i>
-                    </a>`;
+                    <form method="post" action="@Url.Content("~/Master/DeleteMonitoringArea")/${data}" style="display:inline" onsubmit="return confirm('هل انت متأكد من الحذف؟');"><input type="hidden" name="__RequestVerificationToken" value="${$('input[name=__RequestVerificationToken]').first().val()}" /><button type="submit" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></button></form>`;
                                 },
                                 orderable: false,
                                 searchable: false,

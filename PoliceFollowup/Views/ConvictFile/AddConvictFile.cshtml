@@ -366,7 +366,7 @@
             <div class="row">
                 <div class="col-md-4">
                     <label class="control-label">المرفقات</label>
-                    <input type="file" name="Attachments" class="form-control" />
+                    <input type="file" name="Attachments" class="form-control" accept="@SecurityReports.Utilities.UploadGuard.AcceptAttribute" />
                     @Html.ValidationMessageFor(model => model.Attachments, "", new { @class = "text-danger" })
                 </div>
             </div>

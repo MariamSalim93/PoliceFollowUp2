@@ -86,6 +86,7 @@ namespace PoliceFollowup.Controllers
             return View(model);
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddElectronicMonitoring(ElectronicMonitoringDTO EM)
         {
 

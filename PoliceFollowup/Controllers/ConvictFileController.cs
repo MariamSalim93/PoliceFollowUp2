@@ -185,6 +185,7 @@ namespace PoliceFollowup.Controllers
             return View(model);
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddConvictFile(ConvictFileDTO CF, IEnumerable<HttpPostedFileBase> Attachments)
         {
             ViewBag.Nationality = await MasterN.GetListNationalityAsync();
@@ -211,9 +212,13 @@ namespace PoliceFollowup.Controllers
                 if (Attachments != null && Attachments.Any())
                 {
                     var file = Attachments.FirstOrDefault();
-                    if (file != null && file.ContentLength > 0)
+                    if (file != null && file.ContentLength > 0 && !UploadGuard.IsAllowed(file))
                     {
-                        var extension = Path.GetExtension(file.FileName);
+                        ModelState.AddModelError("Attachments", UploadGuard.RejectedMessage);
+                    }
+                    else if (file != null && file.ContentLength > 0)
+                    {
+                        var extension = UploadGuard.SafeExtension(file.FileName);
                         var fileName = $"{Guid.NewGuid()}{extension}";
                         var path = Server.MapPath("~/Content/Documents/Files");
 
@@ -474,9 +479,14 @@ namespace PoliceFollowup.Controllers
                 return RedirectToAction("ConvictFileList", "ConvictFile");
             }
 
-            if (Attachments != null && Attachments.ContentLength > 0)
+            if (Attachments != null && Attachments.ContentLength > 0 && !UploadGuard.IsAllowed(Attachments))
             {
-                var extension = Path.GetExtension(Attachments.FileName);
+                ModelState.AddModelError("Attachments", UploadGuard.RejectedMessage);
+                model.Attachments = existingReport.Attachments;
+            }
+            else if (Attachments != null && Attachments.ContentLength > 0)
+            {
+                var extension = UploadGuard.SafeExtension(Attachments.FileName);
                 var fileName = $"{Guid.NewGuid()}{extension}";
                 var serverPath = Server.MapPath("~/Content/Documents/Files/");
                 if (!Directory.Exists(serverPath)) Directory.CreateDirectory(serverPath);
@@ -1048,9 +1058,14 @@ namespace PoliceFollowup.Controllers
                     if (UploadFiles != null && UploadFiles.Any())
                     {
                         var file = UploadFiles.FirstOrDefault();
+                        if (file != null && file.ContentLength > 0 && !UploadGuard.IsAllowed(file))
+                        {
+                            TempData["Error"] = UploadGuard.RejectedMessage; // the key ConvictFileDetails displays
+                            return RedirectToAction("ConvictFileDetails", new { id = attch.FileNo });
+                        }
                         if (file != null && file.ContentLength > 0)
                         {
-                            var extension = Path.GetExtension(file.FileName);
+                            var extension = UploadGuard.SafeExtension(file.FileName);
                             var fileName = $"{Guid.NewGuid()}{extension}";
                             var path = Server.MapPath("~/Content/Documents/Files");
 

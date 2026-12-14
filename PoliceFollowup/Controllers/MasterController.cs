@@ -67,6 +67,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddAccusationType(AccusationTypeDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -80,6 +81,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region AccusationType : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteAccusationType(int id)
         {
             await ATRepo.DeleteAccusationTypeAsync(id);
@@ -115,6 +118,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddAuthority(AuthorityDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -128,6 +132,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Authority : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteAuthority(int id)
         {
             await AthRepo.DeleteAuthorityAsync(id);
@@ -162,6 +168,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddBlame(BlameDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -175,6 +182,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Blame : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteBlame(int id)
         {
             await BRepo.DeleteBlameAsync(id);
@@ -208,6 +217,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddDecision(DecisionDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -221,6 +231,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Decision : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteDecision(int id)
         {
             await DRepo.DeleteDecisionAsync(id);
@@ -255,6 +267,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddDeviceNo(DeviceNoDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -268,6 +281,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region DeviceNo : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteDeviceNo(int id)
         {
             await DNoRepo.DeleteDeviceNoAsync(id);
@@ -301,6 +316,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddJudgmentSource(JudgmentSourceDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -314,6 +330,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region JudgmentSource : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteJudgmentSource(int id)
         {
             await JSRepo.DeleteJudgmentSourceAsync(id);
@@ -347,6 +365,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddJudgmentType(JudgmentTypeDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -360,6 +379,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region JudgmentType : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteJudgmentType(int id)
         {
             await JTRepo.DeleteJudgmentTypeAsync(id);
@@ -393,6 +414,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddMonitoringArea(MonitoringAreaDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -406,6 +428,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region MonitoringArea : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteMonitoringArea(int id)
         {
             await MRepo.DeleteMonitoringAreaAsync(id);
@@ -439,6 +463,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddOfficer(OfficerDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -452,6 +477,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Officer : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteOfficer(int id)
         {
             await ORepo.DeleteOfficerAsync(id);
@@ -483,6 +510,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddPlaces(PlacesDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -496,6 +524,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Places : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeletePlaces(int id)
         {
             await PRepo.DeletePlacesAsync(id);
@@ -527,6 +557,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddResidence(ResidenceDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -540,6 +571,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Residence : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteResidence(int id)
         {
             await RRepo.DeleteResidenceAsync(id);
@@ -573,6 +606,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddSupervisor(SupervisorDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -586,6 +620,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Supervisor : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteSupervisor(int id)
         {
             await SRepo.DeleteSupervisorAsync(id);
@@ -617,6 +653,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddVisits(VisitsDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -630,6 +667,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Visits : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteVisits(int id)
         {
             await VRepo.DeleteVisitsAsync(id);
@@ -661,6 +700,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddNationality(NationalityDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -674,6 +714,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Nationality : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteNationality(int id)
         {
             await NRepo.DeleteNationalityAsync(id);
@@ -705,6 +747,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddFinalStatus(FinalStatusDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -718,6 +761,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region FinalStatus : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteFinalStatus(int id)
         {
             await FSRepo.DeleteFinalStatusAsync(id);
@@ -751,6 +796,7 @@ namespace PoliceFollowup.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddPunishmentType(PunishmentTypeDTO N)
         {
             if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
@@ -764,6 +810,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region PunishmentType : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeletePunishmentType(int id)
         {
             await PTRepo.DeletePunishmentTypeAsync(id);
@@ -790,6 +838,7 @@ namespace PoliceFollowup.Controllers
 
         #region Verdict : Add
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> AddVerdict(VerdictDTO N)
         {
             if (ModelState.IsValid)
@@ -801,6 +850,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Verdict : Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> DeleteVerdict(int id)
         {
             await VdRepo.DeleteVerdictAsync(id);

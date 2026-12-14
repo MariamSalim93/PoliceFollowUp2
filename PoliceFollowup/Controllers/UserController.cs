@@ -17,20 +17,56 @@ namespace PoliceFollowup.Controllers
             return View();
         }
 
+        // Brute-force protection (security scan: weak password policy / no lockout).
+        // Counted from the shared login_logs table, so the SystemPermissions database needs no change.
+        private static int MaxFailedAttempts => AppSettingInt("LoginMaxFailedAttempts", 5);
+        private static int LockoutMinutes => AppSettingInt("LoginLockoutMinutes", 15);
+        private static int MaxFailedAttemptsPerIp => AppSettingInt("LoginMaxFailedAttemptsPerIp", 20);
+
+        private const string LockedOutMessage = "تم إيقاف الدخول مؤقتاً بسبب تكرار المحاولات الخاطئة، يرجى المحاولة بعد {0} دقيقة";
+        private const string WrongCredentialsMessage = "اسم المستخدم أو رمز المرور غير صحيح الرجاء المحاولة مرة أخرى";
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Login(User model)
         {
             using (var context = new UserContext())
             {
-                string userIpAddress = Request.UserHostAddress; // Capture IP Address
+                // the connection's own address: X-Forwarded-For can be forged, so it is not used for the lockout
+                string userIpAddress = Request.UserHostAddress;
+                DateTime windowStart = DateTime.Now.AddMinutes(-LockoutMinutes);
 
-                var user = context.Users
-                                  .Where(u => u.UserName == model.UserName && u.PasswordHash == model.PasswordHash)
-                                  .FirstOrDefault();
+                // too many attempts with unknown user names from this address (guessing user names) → refuse.
+                // Only unknown names count, so users behind one shared proxy address are not locked out together.
+                int ipFailures = context.LoginLogs.Count(l => l.SystemId == SYSTEM_ID && l.Success == false && l.UserId == null
+                                                            && l.IpAddress == userIpAddress && l.LoginTime >= windowStart);
+                if (ipFailures >= MaxFailedAttemptsPerIp)
+                {
+                    ViewBag.error = string.Format(LockedOutMessage, LockoutMinutes);
+                    ModelState.Clear();
+                    return View(model);
+                }
 
-                bool loginSuccess = false; // Default login result
-                int? userId = null;
+                string userName = (model.UserName ?? "").Trim();
+                var account = context.Users.FirstOrDefault(u => u.UserName == userName);
+
+                // too many failed attempts on this account since its last successful login → refuse,
+                // even with the right password, until the lockout time has passed
+                if (account != null && IsLockedOut(context, account.UserId, windowStart))
+                {
+                    ViewBag.error = string.Format(LockedOutMessage, LockoutMinutes);
+                    ModelState.Clear();
+                    return View(model);
+                }
+
+                // password compared in C# (exact, case-sensitive); in SQL the column collation ignores case.
+                // An inactive account is treated like a wrong password.
+                var user = account != null && account.IsActive != false && PasswordMatches(account.PasswordHash, model.PasswordHash)
+                    ? account
+                    : null;
+
+                // failed attempts are logged against the account, so they count towards its lockout
+                int? userId = account?.UserId;
 
                 if (user != null)
                 {
@@ -46,10 +82,6 @@ namespace PoliceFollowup.Controllers
 
                     if (userPermission != null)
                     {
-                        // Login successful
-                        loginSuccess = true;
-                        userId = user.UserId;
-
                         // Set session variables
                         Session["UserName"] = user.UserName;
                         Session["EmployeeName"] = user.EmployeeName;
@@ -61,19 +93,7 @@ namespace PoliceFollowup.Controllers
                         Session["Branch"] = user.Branch;
                         Session["SystemId"] = SYSTEM_ID;
 
-                        userIpAddress = GetClientIpAddress(Request);
-
-                        context.LoginLogs.Add(new LoginLog
-                        {
-                            UserId = user.UserId,
-                            SystemId = SYSTEM_ID,
-                            LoginTime = DateTime.Now,
-                            IpAddress = userIpAddress,
-                            Success = true
-                        });
-
-
-                        // Log successful login
+                        // Log successful login (once; it also ends the account's failed-attempt count)
                         context.LoginLogs.Add(new LoginLog
                         {
                             UserId = user.UserId,
@@ -89,14 +109,13 @@ namespace PoliceFollowup.Controllers
                     else
                     {
                         // User exists but no permission for system
-                        userId = user.UserId;
                         ViewBag.error = "لا تملك صلاحية الدخول إلى هذا النظام. يرجى تقدم طلب صلاحية";
                         ModelState.Clear();
                     }
                 }
                 else
                 {
-                    ViewBag.error = "اسم المستخدم أو رمز المرور غير صحيح الرجاء المحاولة مرة أخرى";
+                    ViewBag.error = WrongCredentialsMessage;
                     ModelState.Clear();
                 }
 
@@ -121,25 +140,41 @@ namespace PoliceFollowup.Controllers
         public ActionResult LogOff()
         {
             Session.Clear();
+            Session.Abandon();   // end the session on the server too, not just empty it
             return RedirectToAction("Login", "User");
         }
 
-        private string GetClientIpAddress(HttpRequestBase request)
+        // Locked when the account has MaxFailedAttempts failures in this system within the lockout window
+        // and no successful login after them.
+        private static bool IsLockedOut(UserContext context, int userId, DateTime windowStart)
         {
-            string ipAddress = request.ServerVariables["HTTP_X_FORWARDED_FOR"];
+            DateTime? lastSuccess = context.LoginLogs
+                .Where(l => l.UserId == userId && l.SystemId == SYSTEM_ID && l.Success == true)
+                .Max(l => l.LoginTime);
 
-            if (!string.IsNullOrEmpty(ipAddress))
-            {
-                // Handle multiple forwarded IPs (take the first one)
-                string[] addresses = ipAddress.Split(',');
-                if (addresses.Length != 0)
-                {
-                    return addresses[0];
-                }
-            }
+            DateTime from = lastSuccess.HasValue && lastSuccess.Value > windowStart ? lastSuccess.Value : windowStart;
 
-            // Fall back to remote IP address
-            return request.ServerVariables["REMOTE_ADDR"];
+            int failures = context.LoginLogs.Count(l => l.UserId == userId && l.SystemId == SYSTEM_ID
+                                                     && l.Success == false && l.LoginTime > from);
+            return failures >= MaxFailedAttempts;
+        }
+
+        // exact, case-sensitive comparison that takes the same time wherever the first difference is
+        private static bool PasswordMatches(string stored, string entered)
+        {
+            if (stored == null || entered == null) return false;
+            byte[] a = System.Text.Encoding.UTF8.GetBytes(stored);
+            byte[] b = System.Text.Encoding.UTF8.GetBytes(entered);
+            int diff = a.Length ^ b.Length;
+            for (int i = 0; i < Math.Min(a.Length, b.Length); i++)
+                diff |= a[i] ^ b[i];
+            return diff == 0;
+        }
+
+        private static int AppSettingInt(string key, int fallback)
+        {
+            int value;
+            return int.TryParse(System.Configuration.ConfigurationManager.AppSettings[key], out value) && value > 0 ? value : fallback;
         }
     }
 }
